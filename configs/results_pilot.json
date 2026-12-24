@@ -1,0 +1,59 @@
+{
+  "protocol": "results_e0_e3_pilot_v1",
+  "authorized_scope": ["E0", "E1", "E2", "E3"],
+  "pdes": {
+    "burgers": {"task_id": "forced_periodic_burgers_v1", "a": 1.0, "nu": 0.02, "T": 1.0, "boundary": "periodic", "forcing": "fixed_manufactured_a1_nu0.02", "initial_modes": {"sin_2pi": 1.0, "cos_4pi": 0.25}},
+    "heat": {"task_id": "periodic_heat_two_mode_v1", "nu": 0.01, "T": 1.0, "boundary": "periodic", "forcing": "zero", "initial_modes": {"sin_2pi": 1.0, "cos_4pi": 0.5}}
+  },
+  "burgers_teacher": {
+    "path": "outputs/new_paradigm_search/checkpoints/burgers_fp32_converged.pt",
+    "sha256": "54084d0812b86b9a38a9f9a6cdeaa095a2cc6a1bae4f1f6a8ec957cb1d927e6e",
+    "seed": null,
+    "seed_evidence": "Historical training code points to 7; checkpoint seed is unverified",
+    "quality_rel_l2_target": 0.01
+  },
+  "teacher_training": {
+    "seed": 7, "width": 96, "depth": 5, "activation": "tanh", "steps": 10000,
+    "batch": 1024, "lr": 0.001, "optimizer": "Adam", "validate_every": 500,
+    "pde_weight": 0.1, "bc_weight": 0.1, "ic_weight": 0.1, "save_every": 500,
+    "selection": "minimum_validation_relative_l2_then_earliest_step",
+    "quality_rel_l2_target": 0.001, "time_domain": [0.0, 1.0], "automatic_extension": false
+  },
+  "quantization": {
+    "bits": 4, "activation_bits": 32, "bias_bits": 32, "scale_bits": 32,
+    "granularity": "per_output_channel", "symmetric": true, "qmin": -7, "qmax": 7,
+    "quantize_first_layer": true, "quantize_last_layer": true,
+    "methods": ["minmax", "output_ptq"], "steps": 500, "batch": 1024,
+    "lr": 0.005, "optimizer": "Adam", "clip_reg": 0.0, "seed": 7, "save_every": 50,
+    "selection": "minimum_validation_teacher_output_mse_then_earliest_step",
+    "output_loss": "teacher_mse_on_fixed_interior_pool_only", "time_domain": [0.0, 1.0]
+  },
+  "data": {"calibration_points": 4096, "boundary_times": 512, "initial_points": 512, "validation_points": 8192, "calibration_seed": 1007, "validation_seed": 2007, "batch_seed": 7},
+  "diagnostics": {
+    "Nx": 256, "Nt": 201, "fine_Nx": 512, "fine_Nt": 401, "endpoint": false,
+    "chunk": 1024, "dtype": "float64_copy_of_fixed_float32_weights", "prediction_dtype": "float32",
+    "modal_amplitude_floor": 1e-8, "fit_modal_log_slopes": false,
+    "matched_mse_relative_tolerance": 0.1, "ratio_absolute_floor": 1e-12,
+    "ratio_noise_floor_fraction_of_teacher_error": 0.01,
+    "condition_number_limit": 100000000.0
+  },
+  "identification": {
+    "fit_interval": [0.0, 0.4], "validation_interval_open_left": [0.4, 0.6], "test_interval_open_left": [0.6, 1.0],
+    "ridge_candidates": [1e-7, 1e-5, 0.001], "column_scaling": "fit_only_RMS_no_centering",
+    "ridge_selection": "minimum_validation_residual_mse_then_smallest_rho",
+    "complexity_selection": "minimum_validation_matched_replay_mse_then_H0_H1_H2",
+    "heat_H1": ["uxx"], "heat_H2": ["uxx", "ux", "uxxx"],
+    "burgers_H1": ["-u*ux", "uxx"], "burgers_H2": ["-u*ux", "uxx", "ux", "uxxx"]
+  },
+  "replay": {
+    "matched_start": 0.4, "physical_start": 0.0,
+    "heat_solver": "independent_numpy_fourier_constant_coefficient",
+    "burgers_solver": "scipy_BDF_real_state_fourier_pseudospectral",
+    "dealias": "two_thirds_for_quadratic_nonlinearity", "rtol": 1e-8, "atol": 1e-10, "max_step": 0.005,
+    "tight_rtol": 1e-9, "tight_atol": 1e-11,
+    "subsequent_network_feedback": false, "coefficient_clipping": false,
+    "fine_replay_coefficients": "same_coefficients_as_base_fit"
+  },
+  "runtime": {"device": "cuda", "torch_threads": 4, "tf32": false, "amp": false, "deterministic_algorithms": true},
+  "figures": {"dpi": 300, "formats": ["svg", "png"], "single_teacher_pilot": true}
+}

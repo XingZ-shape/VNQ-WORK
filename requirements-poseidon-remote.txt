@@ -1,0 +1,9 @@
+# Install a CUDA-compatible torch/torchvision wheel separately before this file.
+numpy
+scipy
+tqdm
+transformers
+huggingface_hub
+safetensors
+einops
+PyYAML

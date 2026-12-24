@@ -1,0 +1,60 @@
+"""Modular PCJC experiment package."""
+
+from .physics import (
+    Burgers1DConfig,
+    Burgers1DPhysics,
+    Darcy2DConfig,
+    Darcy2DPhysics,
+    HJB1DConfig,
+    HJB1DPhysics,
+    Heat1DConfig,
+    Heat1DPhysics,
+    NavierStokes2DConfig,
+    NavierStokes2DPhysics,
+    Poisson2DConfig,
+    Poisson2DPhysics,
+    ScalarPhysics,
+    available_equations,
+    create_physics,
+)
+from .models import (
+    MODEL_ARCH_CHOICES,
+    FourierFeatureMLP,
+    MLP,
+    PirateNet,
+    SIREN,
+    create_coordinate_model,
+    train_fp32_pinn,
+)
+from .pcjc import JetCodebookConfig, PCJCWeights, PDECodebookGenerator
+from .calibration import CalibrationWeights, calibrate_quant_ranges
+
+__all__ = [
+    'Burgers1DConfig',
+    'Burgers1DPhysics',
+    'Poisson2DConfig',
+    'Poisson2DPhysics',
+    'Heat1DConfig',
+    'Heat1DPhysics',
+    'HJB1DConfig',
+    'HJB1DPhysics',
+    'Darcy2DConfig',
+    'Darcy2DPhysics',
+    'NavierStokes2DConfig',
+    'NavierStokes2DPhysics',
+    'ScalarPhysics',
+    'available_equations',
+    'create_physics',
+    'MODEL_ARCH_CHOICES',
+    'MLP',
+    'SIREN',
+    'FourierFeatureMLP',
+    'PirateNet',
+    'create_coordinate_model',
+    'train_fp32_pinn',
+    'JetCodebookConfig',
+    'PCJCWeights',
+    'PDECodebookGenerator',
+    'CalibrationWeights',
+    'calibrate_quant_ranges',
+]

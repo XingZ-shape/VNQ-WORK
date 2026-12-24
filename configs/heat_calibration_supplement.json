@@ -1,0 +1,17 @@
+{
+  "protocol": "heat_calibration_objective_ablation_v1",
+  "pilot_directory": "results_story/20260914_E0_E3_pilot_b02ca5d58967",
+  "teacher_sha256": "88c41b71c65d40ec387118d871ba9f1e2235e81b16e9ebe9c88ff00685c90cca",
+  "teacher_state_sha256": "f366107d88d94784b0cfb237b4a794a2af3a2ae11791952122dc40f8f9707f85",
+  "data_sha256": "11815cf9a9e51d0ca296bb55d8c7dd9ccf3898193e77e3b82d84a214cda1caa1",
+  "physics": {"task_id": "periodic_heat_two_mode_v1", "kappa": 0.01, "t_max": 1.0, "boundary": "periodic", "forcing": "zero", "initial_modes": {"sin_2pi": 1.0, "cos_4pi": 0.5}},
+  "methods": ["output_only", "output_pde_boundary", "ungraded_signature", "graded_vnq_signature"],
+  "quantization": {"seed": 7, "bits": 4, "activation_bits": 32, "bias_bits": 32, "scale_bits": 32, "quantize_first": true, "quantize_last": true, "steps": 500, "batch": 1024, "lr": 0.005, "optimizer": "Adam", "save_every": 50, "clip_reg": 0.0, "initialization": "same_per_channel_absmax_as_pilot_minmax", "selection": "minimum_hard_validation_teacher_MSE_then_earliest_step"},
+  "objective": {"lambda_out": 1.0, "lambda_physics": 0.1, "lambda_clip": 0.0, "normalize_calibration_losses": false, "boundary_w": 0.1, "definition": "output_only=Lout; output_pde_boundary=Lout+0.1*(mean(Fq^2)+0.1*B); signatures=Lout+0.1*sum(existing_vnq_signature_vector^2); B=mean(concat(periodic_value_gap,periodic_derivative_gap)^2); no teacher-signature subtraction, no IC loss, no loss-dependent rescaling"},
+  "signature": {"n_points": 1024, "n_boundary": 512, "ridge": 0.00001, "max_spatial_order_extra": 1, "max_poly_degree": 2, "stability_profile": "auto", "wave_modes": 16, "stability_tol": 0.000001, "neutral_tol": 0.0001, "coefficient_tol": 0.0000000001, "coefficient_bound": 1000000.0, "max_subset_candidates": 12, "allowed_w": 0.25, "stable_w": 0.5, "neutral_w": 1.0, "unstable_w": 2.0, "perp_w": 2.0, "boundary_w": 0.1, "normalize_signature": true, "include_boundary": true},
+  "ungraded_overrides": {"stable_w": 1.0, "neutral_w": 1.0, "unstable_w": 1.0},
+  "sampling": {"interior": "exact_saved_calibration_interior_and_all_1024_indices_per_saved_batch", "boundary": "all_512_saved_boundary_t_values_at_each_physics_step", "validation": "exact_saved_8192_validation_points", "candidate_library": "unchanged_heat_diffusion_prior_u_x3_and_u_x4", "numeric_basis": "recomputed_by_existing_core_from_current_model_on_shared_batch; library_and_sampling_frozen"},
+  "diagnostics": {"Nx": 256, "Nt": 201, "chunk": 1024, "dtype": "float64_copy_of_fixed_float32_hard_weights", "classification_interval": 50},
+  "runtime": {"device": "cuda", "torch_threads": 4, "tf32": false, "amp": false, "deterministic_algorithms": true},
+  "interpretation": {"label": "calibration-objective ablation; fixed uniform W4, no mixed-bit allocation or sensitivity initialization", "core_algorithm_changes": false, "signature_target": "total PDE residual of quantized model, including FP32 teacher residual floor", "certificate_semantics": "unchanged implementation: normalized projection coefficients passed to raw operator symbols; no column-scale restoration, sign correction, or allowed-drift inclusion", "neutral_display": "preserve N explicitly in artifacts; omit from paper display only if zero or disclose grouping", "library_search": false, "post_result_tuning": false}
+}
